@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Lấy mã
+        uses: actions/checkout@v4
+
+      - name: Cài JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Chạy test
+        run: |
+          chmod +x gradlew
+          ./gradlew test --no-daemon
+
+      - name: Build jar
+        run: ./gradlew bootJar -x test --no-daemon
+
+      - name: Lưu artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shoplite-build
+          path: app/build/libs/*.jar
